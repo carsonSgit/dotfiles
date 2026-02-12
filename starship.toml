@@ -1,0 +1,22 @@
+"$schema" = 'https://starship.rs/config-schema.json'
+
+add_newline = false
+
+format = """
+[](#0f1412)\
+$directory\
+[](bg:#18221c fg:#0f1412)\
+$git_branch\
+[](fg:#18221c)
+"""
+
+[directory]
+style = "bg:#0f1412 fg:#b8d8c0 bold"
+format = "[ $path ]($style)"
+truncation_length = 3
+truncation_symbol = "…/"
+
+[git_branch]
+symbol = ""
+style = "bg:#18221c fg:#8fbf9f bold"
+format = "[ $branch ]($style)"
