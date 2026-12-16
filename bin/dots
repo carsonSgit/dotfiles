@@ -42,9 +42,84 @@ usage() {
 Usage: dots <command> [args]
 
   track <path>   Move a file or directory under $HOME into this repo and symlink it back
-  sync           Commit and push when the tree changed and gitleaks is clean
+  sync           Commit local changes onto sync/<hostname> and open or update its PR
   status         git status for the dotfiles repo
 EOF
+}
+
+short_hostname() {
+  local raw
+  raw="$(hostname -s 2>/dev/null || hostname)"
+  printf '%s' "${raw}" | tr '[:upper:]' '[:lower:]' | sed 's/[^a-z0-9._-]/-/g; s/^-//; s/-$//'
+}
+
+copy_into_worktree() {
+  local rel="$1"
+  local wt="$2"
+  local src="${REPO}/${rel}"
+  local dest="${wt}/${rel}"
+  if [[ -d ${src} && ! -L ${src} ]]; then
+    mkdir -p "${dest}"
+    return 0
+  fi
+  mkdir -p "$(dirname "${dest}")"
+  cp -a "${src}" "${dest}"
+}
+
+# Overlay the main checkout's uncommitted changes onto the sync worktree.
+# File contents are copied, so this does not depend on applying a patch.
+apply_checkout_changes() {
+  local wt="$1"
+  local status path old
+  while IFS= read -r -d '' status; do
+    case "${status}" in
+      R* | C*)
+        IFS= read -r -d '' old
+        IFS= read -r -d '' path
+        git -C "${wt}" rm -rf --ignore-unmatch --quiet -- "${old}"
+        copy_into_worktree "${path}" "${wt}"
+        ;;
+      D)
+        IFS= read -r -d '' path
+        git -C "${wt}" rm -rf --ignore-unmatch --quiet -- "${path}"
+        ;;
+      *)
+        IFS= read -r -d '' path
+        copy_into_worktree "${path}" "${wt}"
+        ;;
+    esac
+  done < <(git -C "${REPO}" diff --name-status --find-renames -z HEAD)
+
+  while IFS= read -r -d '' path; do
+    [[ -z ${path} ]] && continue
+    copy_into_worktree "${path}" "${wt}"
+  done < <(git -C "${REPO}" ls-files --others --exclude-standard -z)
+}
+
+compare_url() {
+  local url path
+  url="$(git -C "${REPO}" remote get-url origin)"
+  url="${url%.git}"
+  if [[ ${url} == git@github.com:* ]]; then
+    path="${url#git@github.com:}"
+  elif [[ ${url} == *github.com* ]]; then
+    path="${url#*github.com}"
+    path="${path#:}"
+    path="${path#/}"
+  else
+    printf '%s\n' "${url}"
+    return 0
+  fi
+  printf 'https://github.com/%s/compare/main...%s?expand=1\n' "${path}" "${branch}"
+}
+
+WT=""
+cleanup_worktree() {
+  if [[ -n ${WT} ]]; then
+    git -C "${REPO}" worktree remove --force "${WT}" >/dev/null 2>&1 || true
+    rm -rf "${WT}"
+    WT=""
+  fi
 }
 
 cmd_track() {
@@ -99,7 +174,8 @@ cmd_status() {
 }
 
 cmd_sync() {
-  local porcelain host stamp body
+  local porcelain host stamp names body remote_sha main_sha current
+  local -a gitleaks_cmd
   porcelain="$(git -C "${REPO}" status --porcelain --untracked-files=all)"
   if [[ -z ${porcelain} ]]; then
     exit 0
@@ -110,7 +186,6 @@ cmd_sync() {
     exit 1
   fi
 
-  local -a gitleaks_cmd
   gitleaks_cmd=(gitleaks detect --no-git --source "${REPO}")
   if [[ -f ${REPO}/.gitleaks.toml ]]; then
     gitleaks_cmd+=(--config "${REPO}/.gitleaks.toml")
@@ -120,17 +195,58 @@ cmd_sync() {
     exit 1
   fi
 
-  git -C "${REPO}" add -A
-  host="$(hostname)"
-  stamp="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
-  body="$(printf '%s\n' "${porcelain}" | sed 's/^...//')"
-  git -C "${REPO}" commit -m "$(printf 'sync: %s %s\n\n%s\n' "${host}" "${stamp}" "${body}")"
+  host="$(short_hostname)"
+  if [[ -z ${host} ]]; then
+    printf 'dots sync: could not determine a hostname\n' >&2
+    exit 1
+  fi
+  branch="sync/${host}"
+  current="$(git -C "${REPO}" branch --show-current)"
+  if [[ ${current} == "${branch}" ]]; then
+    printf 'dots sync: %s is the checked-out branch; switch away so sync can use a worktree\n' "${branch}" >&2
+    exit 1
+  fi
 
-  git -C "${REPO}" pull --rebase --autostash
-  if git -C "${REPO}" rev-parse --abbrev-ref '@{u}' >/dev/null 2>&1; then
-    git -C "${REPO}" push
-  else
-    git -C "${REPO}" push -u origin HEAD
+  git -C "${REPO}" fetch --prune origin
+
+  remote_sha=""
+  if git -C "${REPO}" show-ref --verify --quiet "refs/remotes/origin/${branch}"; then
+    remote_sha="$(git -C "${REPO}" rev-parse "origin/${branch}")"
+  fi
+  main_sha="$(git -C "${REPO}" rev-parse origin/main)"
+
+  # A merged sync branch is an ancestor of origin/main and is not main itself.
+  # A deleted remote branch has no origin/<branch> ref. Both start over from origin/main.
+  if [[ -z ${remote_sha} ]] || { [[ ${remote_sha} != "${main_sha}" ]] && git -C "${REPO}" merge-base --is-ancestor "${remote_sha}" "${main_sha}"; }; then
+    if git -C "${REPO}" show-ref --verify --quiet "refs/heads/${branch}"; then
+      git -C "${REPO}" branch -D "${branch}" >/dev/null
+    fi
+    git -C "${REPO}" branch "${branch}" origin/main
+  elif ! git -C "${REPO}" show-ref --verify --quiet "refs/heads/${branch}"; then
+    git -C "${REPO}" branch "${branch}" "origin/${branch}"
+  fi
+
+  trap cleanup_worktree EXIT
+  WT="$(mktemp -d "${TMPDIR:-/tmp}/dots-sync.XXXXXX")"
+  git -C "${REPO}" worktree add --quiet "${WT}" "${branch}"
+  apply_checkout_changes "${WT}"
+  git -C "${WT}" add -A
+  if git -C "${WT}" diff --cached --quiet; then
+    exit 0
+  fi
+
+  stamp="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+  names="$(git -C "${WT}" diff --cached --name-only)"
+  git -C "${WT}" commit -m "$(printf 'sync: %s %s\n\n%s\n' "${host}" "${stamp}" "${names}")"
+  git -C "${WT}" push -u origin "${branch}"
+
+  body="$(printf 'Sync from %s.\n\n%s\n' "${host}" "${names}")"
+  if ! command -v gh >/dev/null 2>&1 || ! gh auth status >/dev/null 2>&1; then
+    printf 'dots sync: pushed %s. Open a PR: %s\n' "${branch}" "$(compare_url)"
+    return 0
+  fi
+  if [[ -z $(gh pr list --head "${branch}" --base main --state open) ]]; then
+    gh pr create --base main --head "${branch}" --title "dots sync: ${host}" --body "${body}"
   fi
 }
 
