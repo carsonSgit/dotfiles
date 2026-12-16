@@ -6,10 +6,11 @@ REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 export DOTFILES_DIR="${REPO_ROOT}"
 RUN_BREW=0
 RUN_AUTOSYNC=0
+RUN_CLAUDE=0
 
 usage() {
   cat <<'EOF'
-Usage: install.sh [--brew] [--autosync]
+Usage: install.sh [--brew] [--autosync] [--claude]
 
 Symlink configs from this repo into the home directory. An existing
 target that is not already a symlink is moved to <path>.bak.<timestamp>
@@ -23,6 +24,7 @@ Existing skills that this repo does not manage are left alone.
 
   --brew       run `brew bundle` with this repo's Brewfile after linking
   --autosync   install and load the hourly dots sync launchd agent
+  --claude     run claude/claudeconfig.sh --role home (off unless you pass this)
 EOF
 }
 
@@ -33,6 +35,9 @@ while [[ $# -gt 0 ]]; do
       ;;
     --autosync)
       RUN_AUTOSYNC=1
+      ;;
+    --claude)
+      RUN_CLAUDE=1
       ;;
     -h | --help)
       usage
@@ -125,6 +130,28 @@ for skill_dir in "${skills_src}"/*/; do
 done
 shopt -u nullglob
 
+rules_dest="${HOME}/.claude/rules"
+mkdir -p "${rules_dest}"
+shopt -s nullglob
+for rule in "${REPO_ROOT}/claude/rules/"*.md; do
+  rule_name="$(basename "${rule}")"
+  rule_link="${rules_dest}/${rule_name}"
+  if [[ -L ${rule_link} ]]; then
+    current="$(readlink "${rule_link}")"
+    if [[ ${current} == "${rule}" ]]; then
+      continue
+    fi
+    ln -sfn "${rule}" "${rule_link}"
+    printf 'Updated %s -> %s\n' "${rule_link}" "${rule}"
+  elif [[ -e ${rule_link} ]]; then
+    printf 'Leaving existing rule alone: %s\n' "${rule_link}"
+  else
+    ln -s "${rule}" "${rule_link}"
+    printf 'Linked %s -> %s\n' "${rule_link}" "${rule}"
+  fi
+done
+shopt -u nullglob
+
 local_rc="${HOME}/.zshrc.local"
 example="${REPO_ROOT}/zsh/.zshrc.local.example"
 if [[ ! -e "${local_rc}" && ! -L "${local_rc}" ]]; then
@@ -151,6 +178,17 @@ if [[ "${RUN_AUTOSYNC}" -eq 1 ]]; then
   fi
 fi
 
+if [[ "${RUN_CLAUDE}" -eq 1 ]]; then
+  "${REPO_ROOT}/claude/claudeconfig.sh" --role home
+fi
+
+if command -v lefthook >/dev/null 2>&1; then
+  (cd "${REPO_ROOT}" && lefthook install)
+fi
+
 if [[ "${RUN_BREW}" -eq 1 ]]; then
   brew bundle --file "${REPO_ROOT}/Brewfile"
+  if command -v lefthook >/dev/null 2>&1; then
+    (cd "${REPO_ROOT}" && lefthook install)
+  fi
 fi

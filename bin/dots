@@ -44,6 +44,7 @@ Usage: dots <command> [args]
   track <path>   Move a file or directory under $HOME into this repo and symlink it back
   sync           Commit local changes onto sync/<hostname> and open or update its PR
   status         git status for the dotfiles repo
+  doctor         Check symlinks, tools, git, and the Claude config merge
 EOF
 }
 
@@ -250,6 +251,139 @@ cmd_sync() {
   fi
 }
 
+cmd_doctor() {
+  local fails=0
+  local macos=0
+  local dest expected target branch plist
+  [[ "$(uname)" == "Darwin" ]] && macos=1
+
+  pass() { printf 'pass  %s\n' "$1"; }
+  warn() { printf 'warn  %s\n' "$1"; }
+  fail() { printf 'fail  %s\n' "$1"; fails=$((fails + 1)); }
+
+  check_link() {
+    dest="$1"
+    expected="$2"
+    if [[ ! -e ${dest} && ! -L ${dest} ]]; then
+      fail "symlink ${dest} missing"
+      return
+    fi
+    if [[ ! -L ${dest} ]]; then
+      fail "symlink ${dest} is not a symlink"
+      return
+    fi
+    target="$(readlink "${dest}")"
+    if [[ ${target} != /* ]]; then
+      target="$(cd "$(dirname "${dest}")" && pwd -L)/${target}"
+    fi
+    if [[ ! -e ${dest} ]]; then
+      fail "symlink ${dest} is broken"
+      return
+    fi
+    if [[ ${target} != "${expected}" && ${target} != "${REPO}"/* ]]; then
+      fail "symlink ${dest} does not point into the repo"
+      return
+    fi
+    pass "symlink ${dest}"
+  }
+
+  check_tool() {
+    local name="$1"
+    local when_missing="$2"
+    if command -v "${name}" >/dev/null 2>&1; then
+      pass "tool ${name}"
+    elif [[ ${when_missing} == warn ]]; then
+      warn "tool ${name} not on PATH"
+    else
+      fail "tool ${name} not on PATH"
+    fi
+  }
+
+  check_link "${HOME}/.zshrc" "${REPO}/zsh/.zshrc"
+  check_link "${HOME}/.gitconfig-carsonSgit" "${REPO}/git/.gitconfig-carsonSgit"
+  check_link "${HOME}/.config/git/ignore" "${REPO}/git/ignore"
+  check_link "${HOME}/.tmux.conf" "${REPO}/tmux/.tmux.conf"
+  check_link "${HOME}/.config/ghostty/config" "${REPO}/ghostty/config"
+  check_link "${HOME}/.config/bat/config" "${REPO}/bat/config"
+  check_link "${HOME}/.config/kero/config" "${REPO}/kero/config"
+  check_link "${HOME}/.config/kero/config.toml" "${REPO}/kero/config.toml"
+  check_link "${HOME}/.config/starship.toml" "${REPO}/starship.toml"
+  check_link "${HOME}/.config/fastfetch/config.jsonc" "${REPO}/fastfetch/config.jsonc"
+  check_link "${HOME}/Library/Application Support/Code/User/settings.json" "${REPO}/vscode/settings.json"
+  check_link "${HOME}/Library/Application Support/Code/User/keybindings.json" "${REPO}/vscode/keybindings.json"
+  check_link "${HOME}/.local/bin/dots" "${REPO}/bin/dots"
+  if [[ -d ${REPO}/claude/rules ]]; then
+    shopt -s nullglob
+    for expected in "${REPO}/claude/rules/"*.md; do
+      check_link "${HOME}/.claude/rules/$(basename "${expected}")" "${expected}"
+    done
+    shopt -u nullglob
+  fi
+
+  check_tool git fail
+  check_tool jq fail
+  check_tool perl fail
+  if [[ ${macos} -eq 1 ]]; then
+    check_tool gitleaks fail
+    check_tool gh fail
+    check_tool starship fail
+    check_tool brew fail
+  else
+    check_tool gitleaks warn
+    check_tool gh warn
+    check_tool starship warn
+    check_tool brew warn
+  fi
+
+  if command -v gh >/dev/null 2>&1; then
+    if gh auth status >/dev/null 2>&1; then
+      pass "gh auth"
+    else
+      warn "gh is not authenticated"
+    fi
+  fi
+
+  plist="${HOME}/Library/LaunchAgents/com.carsonsgit.dots-sync.plist"
+  if [[ ! -f ${plist} ]]; then
+    warn "launchd sync agent is not installed"
+  elif [[ ${macos} -eq 0 ]]; then
+    warn "launchd sync agent is installed; launchctl is macOS-only"
+  elif launchctl print "gui/$(id -u)/com.carsonsgit.dots-sync" >/dev/null 2>&1; then
+    pass "launchd sync agent loaded"
+  else
+    fail "launchd sync agent is not loaded"
+  fi
+
+  if git -C "${REPO}" rev-parse --is-inside-work-tree >/dev/null 2>&1; then
+    pass "git checkout"
+  else
+    fail "git checkout ${REPO} is not a repository"
+  fi
+  if git -C "${REPO}" remote get-url origin >/dev/null 2>&1; then
+    pass "git remote origin ($(git -C "${REPO}" remote get-url origin))"
+  else
+    fail "git remote origin is missing"
+  fi
+  branch="$(git -C "${REPO}" branch --show-current 2>/dev/null || true)"
+  if [[ -n ${branch} ]]; then
+    pass "git branch ${branch}"
+  else
+    warn "git HEAD is detached"
+  fi
+
+  if "${REPO}/claude/claudeconfig.sh" --dry-run >/dev/null; then
+    pass "claudeconfig dry-run"
+  else
+    fail "claudeconfig dry-run"
+  fi
+
+  if [[ ${fails} -gt 0 ]]; then
+    printf '%s fail\n' "${fails}"
+    exit 1
+  fi
+  printf '0 fail\n'
+}
+
 REPO="$(resolve_repo)"
 
 case "${1:-}" in
@@ -262,6 +396,9 @@ case "${1:-}" in
     ;;
   status)
     cmd_status
+    ;;
+  doctor)
+    cmd_doctor
     ;;
   -h | --help | help)
     usage

@@ -1,0 +1,13 @@
+pre-commit:
+  commands:
+    gitleaks:
+      run: gitleaks protect --staged --config .gitleaks.toml --redact
+    shellcheck:
+      glob: "*.sh"
+      run: shellcheck {staged_files}
+    shellcheck-dots:
+      glob: "bin/dots"
+      run: shellcheck {staged_files}
+    jsonc:
+      glob: "claude/{,roles/}*.jsonc"
+      run: scripts/check-jsonc.sh {staged_files}

@@ -1,0 +1,99 @@
+// Personal and non-work MCP servers, merged into ~/.claude.json's mcpServers
+// by claudeconfig.sh. Work servers go in the mcpServers key of
+// ~/.claude/roles/work.local.jsonc.
+//
+// Credentials stay in the environment: ${CONTEXT7_API_KEY}, ${GITHUB_MCP_PAT},
+// ${PENPOT_MCP_TOKEN}. Claude Code expands ${VAR} in MCP config at runtime.
+// Paths are home-relative; ~ is expanded by claudeconfig.sh before writing.
+{
+  "mcpServers": {
+    "context7": {
+      "headers": {
+        "CONTEXT7_API_KEY": "${CONTEXT7_API_KEY}"
+      },
+      "type": "http",
+      "url": "https://mcp.context7.com/mcp"
+    },
+    "dayflow": {
+      "args": [
+        "mcp"
+      ],
+      "command": "/Applications/Dayflow.app/Contents/Helpers/dayflow",
+      "type": "stdio"
+    },
+    "figma": {
+      "type": "http",
+      "url": "https://mcp.figma.com/mcp"
+    },
+    "github": {
+      "headers": {
+        "Authorization": "Bearer ${GITHUB_MCP_PAT}"
+      },
+      "type": "http",
+      "url": "https://api.githubcopilot.com/mcp"
+    },
+    "mobbin": {
+      "type": "http",
+      "url": "https://api.mobbin.com/mcp"
+    },
+    "tabularis": {
+      "args": [
+        "--mcp"
+      ],
+      "command": "/Applications/tabularis.app/Contents/MacOS/tabularis",
+      "env": {},
+      "type": "stdio"
+    },
+    "tolaria": {
+      "args": [
+        "/Applications/Tolaria.app/Contents/Resources/mcp-server/index.js"
+      ],
+      "command": "~/.nvm/versions/node/v24.17.0/bin/node",
+      "env": {
+        "WS_UI_PORT": "9711"
+      },
+      "type": "stdio"
+    },
+    "helium-devtools": {
+      "type": "stdio",
+      "command": "npx",
+      "args": [
+        "-y",
+        "chrome-devtools-mcp@1.10.1",
+        "--auto-connect",
+        "--user-data-dir",
+        "~/Library/Application Support/net.imput.helium",
+        "--no-usage-statistics",
+        "--no-performance-crux"
+      ],
+      "env": {
+        "CHROME_DEVTOOLS_MCP_NO_USAGE_STATISTICS": "1"
+      }
+    },
+    "paper": {
+      "type": "stdio",
+      "command": "~/.paper/bin/paper",
+      "args": [
+        "mcp"
+      ]
+    },
+    "penpot": {
+      "type": "http",
+      "url": "http://localhost:9001/mcp/stream?userToken=${PENPOT_MCP_TOKEN}"
+    },
+    "karakeep": {
+      "type": "http",
+      "url": "http://127.0.0.1:3011/mcp"
+    },
+    "firecrawl-local": {
+      "type": "stdio",
+      "command": "~/.cargo/bin/firecrawl-local",
+      "args": [
+        "mcp"
+      ],
+      "env": {
+        "FIRECRAWL_CLOUD": "off"
+      }
+    }
+  }
+}

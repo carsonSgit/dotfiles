@@ -1,2 +1,6 @@
 # Machine-local zsh. Copied from zsh/.zshrc.local.example; never commit.
 .zshrc.local
+
+# Work Claude overlay. Copy from claude/roles/work.local.example.jsonc.
+claude/roles/work.local.jsonc
+.claude/roles/work.local.jsonc
