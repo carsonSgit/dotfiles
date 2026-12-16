@@ -1,0 +1,157 @@
+#!/usr/bin/env bash
+# Manage this dotfiles checkout: track files, scan for secrets, sync.
+set -euo pipefail
+
+resolve_repo() {
+  if [[ -n ${DOTFILES_DIR:-} && -d ${DOTFILES_DIR}/.git ]]; then
+    cd "${DOTFILES_DIR}" && pwd -L
+    return 0
+  fi
+
+  local source dir
+  source="${BASH_SOURCE[0]}"
+  while [[ -L ${source} ]]; do
+    dir="$(cd "$(dirname "${source}")" && pwd -L)"
+    source="$(readlink "${source}")"
+    if [[ ${source} != /* ]]; then
+      source="${dir}/${source}"
+    fi
+  done
+  dir="$(cd "$(dirname "${source}")" && pwd -L)"
+  cd "${dir}/.." && pwd -L
+}
+
+abs_path() {
+  local path="$1"
+  local dir base
+  if [[ -d ${path} ]]; then
+    (cd "${path}" && pwd -L)
+    return 0
+  fi
+  dir="$(dirname "${path}")"
+  base="$(basename "${path}")"
+  if [[ ! -d ${dir} ]]; then
+    printf 'No such path: %s\n' "${path}" >&2
+    return 1
+  fi
+  printf '%s/%s\n' "$(cd "${dir}" && pwd -L)" "${base}"
+}
+
+usage() {
+  cat <<'EOF'
+Usage: dots <command> [args]
+
+  track <path>   Move a file or directory under $HOME into this repo and symlink it back
+  sync           Commit and push when the tree changed and gitleaks is clean
+  status         git status for the dotfiles repo
+EOF
+}
+
+cmd_track() {
+  local input="${1:-}"
+  local abs target rel dest resolved
+  if [[ -z ${input} ]]; then
+    printf 'Usage: dots track <path>\n' >&2
+    exit 1
+  fi
+  if [[ ! -e ${input} && ! -L ${input} ]]; then
+    printf 'No such path: %s\n' "${input}" >&2
+    exit 1
+  fi
+  abs="$(abs_path "${input}")"
+
+  if [[ ${abs} != "${HOME}"/* ]]; then
+    printf 'Refusing to track %s: outside %s\n' "${abs}" "${HOME}" >&2
+    exit 1
+  fi
+  if [[ ${abs} == "${REPO}" || ${abs} == "${REPO}"/* ]]; then
+    printf 'Refusing to track %s: already inside the repo\n' "${abs}" >&2
+    exit 1
+  fi
+
+  if [[ -L ${abs} ]]; then
+    target="$(readlink "${abs}")"
+    if [[ ${target} != /* ]]; then
+      target="$(dirname "${abs}")/${target}"
+    fi
+    resolved="$(abs_path "${target}" 2>/dev/null || printf '%s' "${target}")"
+    if [[ ${resolved} == "${REPO}" || ${resolved} == "${REPO}"/* || ${target} == "${REPO}" || ${target} == "${REPO}"/* ]]; then
+      printf 'Refusing to track %s: already a symlink into the repo\n' "${abs}" >&2
+      exit 1
+    fi
+  fi
+
+  rel="${abs#"${HOME}/"}"
+  dest="${REPO}/${rel}"
+  if [[ -e ${dest} || -L ${dest} ]]; then
+    printf 'Refusing to track %s: %s already exists\n' "${abs}" "${dest}" >&2
+    exit 1
+  fi
+
+  mkdir -p "$(dirname "${dest}")"
+  mv "${abs}" "${dest}"
+  ln -s "${dest}" "${abs}"
+  printf 'Tracked %s -> %s\n' "${abs}" "${dest}"
+}
+
+cmd_status() {
+  git -C "${REPO}" status
+}
+
+cmd_sync() {
+  local porcelain host stamp body
+  porcelain="$(git -C "${REPO}" status --porcelain --untracked-files=all)"
+  if [[ -z ${porcelain} ]]; then
+    exit 0
+  fi
+
+  if ! command -v gitleaks >/dev/null 2>&1; then
+    printf 'dots sync: gitleaks is not installed\n' >&2
+    exit 1
+  fi
+
+  local -a gitleaks_cmd
+  gitleaks_cmd=(gitleaks detect --no-git --source "${REPO}")
+  if [[ -f ${REPO}/.gitleaks.toml ]]; then
+    gitleaks_cmd+=(--config "${REPO}/.gitleaks.toml")
+  fi
+  if ! "${gitleaks_cmd[@]}"; then
+    printf 'dots sync: gitleaks found secrets; not committing\n' >&2
+    exit 1
+  fi
+
+  git -C "${REPO}" add -A
+  host="$(hostname)"
+  stamp="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+  body="$(printf '%s\n' "${porcelain}" | sed 's/^...//')"
+  git -C "${REPO}" commit -m "$(printf 'sync: %s %s\n\n%s\n' "${host}" "${stamp}" "${body}")"
+
+  git -C "${REPO}" pull --rebase --autostash
+  if git -C "${REPO}" rev-parse --abbrev-ref '@{u}' >/dev/null 2>&1; then
+    git -C "${REPO}" push
+  else
+    git -C "${REPO}" push -u origin HEAD
+  fi
+}
+
+REPO="$(resolve_repo)"
+
+case "${1:-}" in
+  track)
+    shift
+    cmd_track "${1:-}"
+    ;;
+  sync)
+    cmd_sync
+    ;;
+  status)
+    cmd_status
+    ;;
+  -h | --help | help)
+    usage
+    ;;
+  *)
+    usage >&2
+    exit 1
+    ;;
+esac

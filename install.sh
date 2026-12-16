@@ -3,11 +3,13 @@
 set -euo pipefail
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+export DOTFILES_DIR="${REPO_ROOT}"
 RUN_BREW=0
+RUN_AUTOSYNC=0
 
 usage() {
   cat <<'EOF'
-Usage: install.sh [--brew]
+Usage: install.sh [--brew] [--autosync]
 
 Symlink configs from this repo into the home directory. An existing
 target that is not already a symlink is moved to <path>.bak.<timestamp>
@@ -16,7 +18,11 @@ first. Missing parent directories are created.
 ~/.zshrc.local is copied from zsh/.zshrc.local.example when it is
 absent. That file is never symlinked.
 
-  --brew    run `brew bundle` with this repo's Brewfile after linking
+Each directory in ai/claude/skills/ is symlinked to ~/.claude/skills/<name>.
+Existing skills that this repo does not manage are left alone.
+
+  --brew       run `brew bundle` with this repo's Brewfile after linking
+  --autosync   install and load the hourly dots sync launchd agent
 EOF
 }
 
@@ -24,6 +30,9 @@ while [[ $# -gt 0 ]]; do
   case "$1" in
     --brew)
       RUN_BREW=1
+      ;;
+    --autosync)
+      RUN_AUTOSYNC=1
       ;;
     -h | --help)
       usage
@@ -91,12 +100,55 @@ link_file "${REPO_ROOT}/starship.toml" "${HOME}/.config/starship.toml"
 link_file "${REPO_ROOT}/fastfetch/config.jsonc" "${HOME}/.config/fastfetch/config.jsonc"
 link_file "${REPO_ROOT}/vscode/settings.json" "${HOME}/Library/Application Support/Code/User/settings.json"
 link_file "${REPO_ROOT}/vscode/keybindings.json" "${HOME}/Library/Application Support/Code/User/keybindings.json"
+link_file "${REPO_ROOT}/bin/dots" "${HOME}/.local/bin/dots"
+
+skills_src="${REPO_ROOT}/ai/claude/skills"
+skills_dest="${HOME}/.claude/skills"
+mkdir -p "${skills_dest}"
+shopt -s nullglob
+for skill_dir in "${skills_src}"/*/; do
+  skill_name="$(basename "${skill_dir}")"
+  skill_link="${skills_dest}/${skill_name}"
+  if [[ -L ${skill_link} ]]; then
+    current="$(readlink "${skill_link}")"
+    if [[ ${current} == "${skill_dir%/}" || ${current} == "${skill_dir}" ]]; then
+      continue
+    fi
+    ln -sfn "${skill_dir%/}" "${skill_link}"
+    printf 'Updated %s -> %s\n' "${skill_link}" "${skill_dir%/}"
+  elif [[ -e ${skill_link} ]]; then
+    printf 'Leaving existing skill alone: %s\n' "${skill_link}"
+  else
+    ln -s "${skill_dir%/}" "${skill_link}"
+    printf 'Linked %s -> %s\n' "${skill_link}" "${skill_dir%/}"
+  fi
+done
+shopt -u nullglob
 
 local_rc="${HOME}/.zshrc.local"
 example="${REPO_ROOT}/zsh/.zshrc.local.example"
 if [[ ! -e "${local_rc}" && ! -L "${local_rc}" ]]; then
   cp "${example}" "${local_rc}"
   printf 'Copied %s -> %s\n' "${example}" "${local_rc}"
+fi
+
+if [[ "${RUN_AUTOSYNC}" -eq 1 ]]; then
+  agent_dir="${HOME}/Library/LaunchAgents"
+  log_dir="${HOME}/Library/Logs"
+  plist_dest="${agent_dir}/com.carsonsgit.dots-sync.plist"
+  mkdir -p "${agent_dir}" "${log_dir}"
+  sed \
+    -e "s|__HOME__|${HOME}|g" \
+    -e "s|__DOTFILES_DIR__|${REPO_ROOT}|g" \
+    "${REPO_ROOT}/macos/com.carsonsgit.dots-sync.plist" >"${plist_dest}"
+  printf 'Installed %s\n' "${plist_dest}"
+  if command -v launchctl >/dev/null 2>&1; then
+    launchctl bootout "gui/$(id -u)/com.carsonsgit.dots-sync" 2>/dev/null || true
+    launchctl bootstrap "gui/$(id -u)" "${plist_dest}"
+    printf 'Loaded com.carsonsgit.dots-sync\n'
+  else
+    printf 'launchctl is not available; the agent plist is installed but not loaded\n'
+  fi
 fi
 
 if [[ "${RUN_BREW}" -eq 1 ]]; then

@@ -1,0 +1,7 @@
+title = "carsonSgit/dotfiles"
+
+# vscode/keybindings.json uses "key" for a chord. gitleaks reads that as a generic API key.
+[[allowlists]]
+description = "VS Code keybinding chord, not a credential"
+paths = ['''(^|/)vscode/keybindings\.json$''']
+regexes = ['''cmd\+shift\+enter''']
