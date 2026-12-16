@@ -1,0 +1,9 @@
+# Machine-local additions, never committed. Copy to ~/.zshrc.local and fill in.
+
+# Tokens (leave empty here)
+export NPM_TOKEN=
+export TYPESAFE_API_KEY=
+export PENPOT_MCP_TOKEN=
+
+# Extra PATH entries
+# export PATH="$HOME/go/bin:$PATH"

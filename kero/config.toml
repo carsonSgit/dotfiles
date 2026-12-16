@@ -1,0 +1,6 @@
+theme-dark = "Dark+"
+font-family = "Maple Mono NF"
+font-size = 13
+toolbar.visibility = "auto"
+editor.wrap-lines = true
+ai.enabled = true
