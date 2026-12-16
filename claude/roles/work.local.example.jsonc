@@ -1,0 +1,22 @@
+// Work role overlay template. Copy to ~/.claude/roles/work.local.jsonc and fill in
+// locally. That file is gitignored and never committed.
+//
+// Applied by: claudeconfig.sh --role work
+// It is also merged last for --role home when the file exists, so work tools
+// keep working on a machine that uses both.
+//
+// Same keys as settings.json. permission allow/deny/ask arrays and hook lists
+// are appended; other arrays are replaced. A top-level "mcpServers" object is
+// merged into ~/.claude.json's mcpServers, not into settings.json.
+// Put credentials in the environment and reference them as ${ENV_VAR}.
+{
+  "env": {},
+  "permissions": {
+    "allow": [],
+    "deny": []
+  },
+  "enabledPlugins": {},
+  "hooks": {},
+  "autoMode": {},
+  "mcpServers": {}
+}

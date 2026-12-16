@@ -1,0 +1,42 @@
+name: check
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install shellcheck and jq
+        run: sudo apt-get update && sudo apt-get install -y shellcheck jq zsh
+      - name: Install gitleaks
+        run: |
+          curl -fsSL -o /tmp/gitleaks.tar.gz \
+            https://github.com/gitleaks/gitleaks/releases/download/v8.28.0/gitleaks_8.28.0_linux_x64.tar.gz
+          tar -xzf /tmp/gitleaks.tar.gz -C /tmp gitleaks
+          sudo mv /tmp/gitleaks /usr/local/bin/gitleaks
+      - name: shellcheck
+        run: shellcheck bootstrap.sh install.sh bin/dots claude/claudeconfig.sh scripts/check-jsonc.sh
+      - name: bash -n
+        run: bash -n bootstrap.sh && bash -n install.sh && bash -n bin/dots && bash -n claude/claudeconfig.sh && bash -n scripts/check-jsonc.sh
+      - name: zsh -n
+        run: zsh -n zsh/.zshrc zsh/*.zsh
+      - name: JSONC
+        run: scripts/check-jsonc.sh claude/mcp-servers.jsonc claude/roles/*.jsonc
+      - name: gitleaks
+        run: gitleaks detect --no-git --source . --config .gitleaks.toml
+
+  install:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install jq and perl
+        run: sudo apt-get update && sudo apt-get install -y jq perl
+      - name: Install into a temp home
+        run: |
+          home="${RUNNER_TEMP}/home"
+          mkdir -p "${home}"
+          HOME="${home}" bash install.sh
+          HOME="${home}" ./bin/dots doctor

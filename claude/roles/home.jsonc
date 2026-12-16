@@ -1,0 +1,11 @@
+// Home role: personal, non-work settings. Merged after base.jsonc.
+//
+// The personal allow list on the source machine only held one-off approvals
+// (specific scratchpad commands), so nothing is carried over here. Add
+// personal allow/deny entries below; arrays are appended to the base lists.
+{
+  "permissions": {
+    "allow": [],
+    "deny": []
+  }
+}

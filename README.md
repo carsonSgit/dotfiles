@@ -16,6 +16,12 @@ Ghostty reads `~/.config/ghostty/local.conf` when that file exists (`config-file
 
 Personal Claude skills live in `ai/claude/skills/<name>/`. The installer symlinks each of those directories to `~/.claude/skills/<name>` and does not change skills it does not manage.
 
+`claude/` is a role-layered Claude Code config. `install.sh` symlinks `claude/rules/*.md` into `~/.claude/rules/` and leaves unrelated files there alone. `./install.sh --claude` also runs `claude/claudeconfig.sh --role home`. That flag is off unless you pass it. `claude/roles/work.local.jsonc` is gitignored; copy it from `work.local.example.jsonc` into `~/.claude/roles/` when you need a work overlay.
+
+`dots doctor` checks the managed symlinks, the tools this repo expects, `gh auth status`, the optional launchd sync agent, the git remote and branch, and `claude/claudeconfig.sh --dry-run`. macOS-only gaps are warnings. Any failure exits non-zero.
+
+`lefthook.yml` runs gitleaks, shellcheck, and a JSONC parse on commit. `install.sh` runs `lefthook install` when lefthook is on `PATH`. `.github/workflows/check.yml` runs the same kind of checks, then installs into a temporary home and runs `dots doctor`.
+
 `dots track <path>` moves a file or directory under `$HOME` into the matching path in this repo and symlinks it back. `dots status` shows git status.
 
 `dots sync` never pushes `main`. When the checkout has changes, it runs gitleaks first and stops without committing if that finds anything. Otherwise it commits on a long-lived branch named `sync/<short-hostname>`. The commit happens in a separate git worktree, so the branch you have checked out, and the symlinks that point into it, stay as they are. The branch is created from `origin/main` when it is missing. After its pull request merges, or after the remote branch is deleted, the next sync starts that branch over from `origin/main`. The sync branch is pushed without force. If `gh` is installed and authenticated, an open PR for that branch is reused; otherwise `dots sync` opens one against `main` titled `dots sync: <hostname>`. If `gh` is missing or not logged in, the branch is still pushed and the compare URL is printed.
