@@ -1,0 +1,95 @@
+add_newline = true
+command_timeout = 1200
+palette = "forest"
+
+format = """
+[](qgreen)\
+[ ▲ ](bg:qgreen fg:qblack bold)\
+[](fg:qgreen bg:qgreen_dark)\
+$directory\
+[](fg:qgreen_dark bg:surface)\
+$git_branch\
+$git_status\
+$git_state\
+[](fg:surface)\
+$line_break\
+$character"""
+
+right_format = """
+$cmd_duration\
+$time"""
+
+[palettes.forest]
+qgreen = "#94C45B"
+qgreen_bright = "#B7DB8C"
+qgreen_dark = "#40572F"
+qblack = "#101410"
+surface = "#252B24"
+text = "#E8EEE4"
+muted = "#879182"
+amber = "#D7AD62"
+red = "#E06C75"
+blue = "#69A7C7"
+purple = "#B58AC7"
+
+[directory]
+style = "bg:qgreen_dark fg:text bold"
+format = "[ $path ]($style)"
+truncation_length = 3
+truncate_to_repo = true
+read_only = " "
+read_only_style = "bg:qgreen_dark fg:red"
+
+[directory.substitutions]
+"Documents" = "󰈙 "
+"Downloads" = " "
+"Developer" = "󰲋 "
+"Code" = "󰲋 "
+"Projects" = "󰲋 "
+
+[git_branch]
+symbol = " "
+style = "bg:surface fg:qgreen_bright"
+format = "[ $symbol$branch]($style)"
+truncation_length = 48
+truncation_symbol = "…"
+
+[git_status]
+style = "bg:surface fg:amber"
+format = "[$all_status$ahead_behind ]($style)"
+
+conflicted = " =${count}"
+ahead = " ⇡${count}"
+behind = " ⇣${count}"
+diverged = " ⇕${ahead_count}/${behind_count}"
+untracked = " ?${count}"
+stashed = " *${count}"
+modified = " !${count}"
+staged = " +${count}"
+renamed = " »${count}"
+deleted = " ✘${count}"
+up_to_date = " ✓"
+
+[git_state]
+style = "bg:surface fg:red"
+format = "[ \\($state $progress_current/$progress_total\\) ]($style)"
+
+[cmd_duration]
+min_time = 1000
+show_milliseconds = false
+style = "bg:surface fg:muted"
+format = "[](fg:surface)[ 󱎫 $duration ]($style)[](fg:surface) "
+
+[time]
+disabled = false
+time_format = "%H:%M"
+style = "bg:surface fg:qgreen_bright"
+format = "[](fg:surface)[ 󱑆 $time ]($style)[](fg:surface)"
+
+[character]
+success_symbol = "[╰─](muted)[❯](bold qgreen) "
+error_symbol = "[╰─](muted)[✗](bold red) "
+vimcmd_symbol = "[╰─](muted)[❮](bold qgreen) "
+vimcmd_replace_one_symbol = "[╰─](muted)[❮](bold purple) "
+vimcmd_replace_symbol = "[╰─](muted)[❮](bold purple) "
+vimcmd_visual_symbol = "[╰─](muted)[❮](bold amber) "

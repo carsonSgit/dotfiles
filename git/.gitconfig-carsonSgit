@@ -1,0 +1,9 @@
+# personal identity for github.com/carsonSgit repos
+[user]
+	name = Carson
+	email = carsonspriggs6@gmail.com
+	signingkey =
+[commit]
+	gpgsign = false
+[tag]
+	gpgsign = false

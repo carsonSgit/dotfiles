@@ -1,0 +1,230 @@
+{
+  // ============================================================
+  //  EDITOR — core typing/formatting behavior
+  // ============================================================
+  "editor.formatOnSave": false,
+  "editor.formatOnPaste": false,
+  "editor.codeActionsOnSave": {},
+  "editor.defaultFormatter": "esbenp.prettier-vscode",
+  "editor.fontFamily": "'JetBrains Mono', 'Fira Code', 'Cascadia Code', Menlo, monospace",
+  "editor.fontLigatures": true,
+  "editor.fontSize": 13.5,
+  "editor.lineHeight": 1.6,
+  "editor.tabSize": 2,
+  "editor.detectIndentation": true,
+  "editor.insertSpaces": true,
+  "editor.bracketPairColorization.enabled": true,
+  "editor.guides.bracketPairs": "active",
+  "editor.cursorBlinking": "smooth",
+  "editor.cursorSmoothCaretAnimation": "on",
+  "editor.smoothScrolling": true,
+  "editor.linkedEditing": true,
+  "editor.stickyScroll.enabled": true,
+  "editor.suggestSelection": "first",
+  "editor.inlineSuggest.enabled": true,
+  "editor.wordWrap": "off",
+  "editor.renderWhitespace": "boundary",
+  "editor.minimap.enabled": false,
+  "diffEditor.ignoreTrimWhitespace": false,
+
+  // ============================================================
+  //  FILES — autosave, trimming, hygiene
+  // ============================================================
+  "files.autoSave": "afterDelay",
+  "files.autoSaveDelay": 1000,
+  "files.trimTrailingWhitespace": true,
+  "files.insertFinalNewline": true,
+  "files.trimFinalNewlines": true,
+  "files.exclude": {
+    "**/.git": true,
+    "**/.DS_Store": true,
+    "**/__pycache__": true,
+    "**/.pytest_cache": true,
+    "**/.ruff_cache": true,
+    "**/.mypy_cache": true,
+    "**/*.pyc": true,
+  },
+  "files.watcherExclude": {
+    "**/.git/objects/**": true,
+    "**/node_modules/**": true,
+    "**/.venv/**": true,
+    "**/dist/**": true,
+    "**/build/**": true,
+  },
+  "search.exclude": {
+    "**/node_modules": true,
+    "**/.venv": true,
+    "**/dist": true,
+    "**/build": true,
+    "**/*.lock": true,
+    "**/package-lock.json": true,
+    "**/poetry.lock": true,
+    "**/.terraform": true,
+  },
+  "search.smartCase": true,
+
+  // ============================================================
+  //  WORKBENCH / UI — light theme, green accent, quiet & minimal
+  // ============================================================
+  "workbench.colorTheme": "Dark Modern",
+  "workbench.iconTheme": "vscode-icons",
+  "workbench.startupEditor": "none",
+  "workbench.editor.enablePreview": false,
+  "workbench.editor.limit.enabled": true,
+  "workbench.editor.limit.value": 8,
+  "workbench.tree.indent": 16,
+  "workbench.activityBar.location": "top",
+  "workbench.layoutControl.enabled": false,
+  "workbench.list.smoothScrolling": true,
+  "breadcrumbs.enabled": true,
+  "explorer.confirmDelete": false,
+  "explorer.confirmDragAndDrop": false,
+  "explorer.compactFolders": false,
+  // --- green accent customizations layered over Atom One Light ---
+  "workbench.colorCustomizations": {
+    "focusBorder": "#2e9e5b",
+    "progressBar.background": "#2e9e5b",
+    "activityBar.activeBorder": "#2e9e5b",
+    "activityBarBadge.background": "#2e9e5b",
+    "activityBarBadge.foreground": "#ffffff",
+    "statusBar.background": "#2e9e5b",
+    "statusBar.foreground": "#ffffff",
+    "statusBar.noFolderBackground": "#268a4f",
+    "statusBar.debuggingBackground": "#268a4f",
+    "statusBarItem.remoteBackground": "#268a4f",
+    "button.background": "#2e9e5b",
+    "button.hoverBackground": "#268a4f",
+    "tab.activeBorderTop": "#2e9e5b",
+    "tab.activeBorder": "#2e9e5b",
+    "panelTitle.activeBorder": "#2e9e5b",
+    "textLink.foreground": "#268a4f",
+    "editorCursor.foreground": "#2e9e5b",
+    "editorLineNumber.activeForeground": "#268a4f",
+  },
+
+  // ============================================================
+  //  TERMINAL
+  // ============================================================
+  "terminal.integrated.fontFamily": "'JetBrains Mono', 'Fira Code', Menlo, monospace",
+  "terminal.integrated.fontSize": 13,
+  "terminal.integrated.cursorBlinking": true,
+  "terminal.integrated.smoothScrolling": true,
+  "terminal.integrated.defaultProfile.osx": "zsh",
+
+  // ============================================================
+  //  GIT / SOURCE CONTROL
+  // ============================================================
+  "git.autofetch": true,
+  "git.confirmSync": false,
+  "git.enableSmartCommit": true,
+  "scm.diffDecorationsGutterWidth": 3,
+  "gitlens.codeLens.enabled": false,
+  "gitlens.currentLine.enabled": false,
+  "gitlens.hovers.currentLine.over": "line",
+
+  // ============================================================
+  //  ERROR LENS — inline diagnostics, kept calm
+  // ============================================================
+  "errorLens.enabledDiagnosticLevels": ["error", "warning"],
+  "errorLens.excludeBySource": ["cSpell"],
+  "errorLens.gutterIconsEnabled": true,
+
+  // ============================================================
+  //  PYTHON — Ruff for lint + format + import sort
+  // ============================================================
+  "python.analysis.typeCheckingMode": "basic",
+  "python.analysis.autoImportCompletions": true,
+  "python.analysis.inlayHints.functionReturnTypes": true,
+  "python.testing.pytestEnabled": true,
+  "python.terminal.activateEnvironment": true,
+  "[python]": {
+    "editor.defaultFormatter": "charliermarsh.ruff",
+    "editor.tabSize": 4,
+    "editor.codeActionsOnSave": {},
+  },
+
+  // ============================================================
+  //  WEB — Prettier for JS/TS/JSON/CSS/etc., ESLint autofix
+  // ============================================================
+  "eslint.run": "onType",
+  "eslint.format.enable": false,
+  "[javascript]": { "editor.defaultFormatter": "esbenp.prettier-vscode" },
+  "[javascriptreact]": { "editor.defaultFormatter": "esbenp.prettier-vscode" },
+  "[typescript]": { "editor.defaultFormatter": "esbenp.prettier-vscode" },
+  "[typescriptreact]": { "editor.defaultFormatter": "esbenp.prettier-vscode" },
+  "[json]": { "editor.defaultFormatter": "esbenp.prettier-vscode" },
+  "[jsonc]": { "editor.defaultFormatter": "esbenp.prettier-vscode" },
+  "[html]": { "editor.defaultFormatter": "esbenp.prettier-vscode" },
+  "[css]": { "editor.defaultFormatter": "esbenp.prettier-vscode" },
+  "[scss]": { "editor.defaultFormatter": "esbenp.prettier-vscode" },
+  "[markdown]": {
+    "editor.defaultFormatter": "esbenp.prettier-vscode",
+    "editor.wordWrap": "on",
+    "editor.quickSuggestions": {
+      "comments": false,
+      "strings": false,
+      "other": false,
+    },
+  },
+
+  // ============================================================
+  //  DOCKER / K8s / IaC — YAML, Dockerfile, Terraform
+  // ============================================================
+  "[dockerfile]": {
+    "editor.defaultFormatter": "ms-azuretools.vscode-containers",
+  },
+  "[yaml]": {
+    "editor.defaultFormatter": "redhat.vscode-yaml",
+    "editor.tabSize": 2,
+    "editor.autoIndent": "advanced",
+  },
+  "yaml.format.enable": true,
+  "redhat.telemetry.enabled": false,
+  "yaml.schemas": {
+    "kubernetes": ["*.k8s.yaml", "k8s/**/*.yaml", "**/manifests/**/*.yaml"],
+  },
+  "[terraform]": {
+    "editor.defaultFormatter": "hashicorp.terraform",
+    "editor.tabSize": 2,
+  },
+  "[terraform-vars]": { "editor.defaultFormatter": "hashicorp.terraform" },
+
+  // ============================================================
+  //  TELEMETRY / NOISE
+  // ============================================================
+  "telemetry.telemetryLevel": "off",
+  "update.showReleaseNotes": false,
+  "extensions.ignoreRecommendations": false,
+  "security.workspace.trust.untrustedFiles": "open",
+  "chat.mcp.gallery.enabled": true,
+  "workbench.secondarySideBar.defaultVisibility": "hidden",
+  "gitlens.ai.model": "gitkraken",
+  "gitlens.ai.gitkraken.model": "gemini:gemini-2.5-flash",
+  "editor.accessibilitySupport": "on",
+  "git.ignoreRebaseWarning": true,
+  "workbench.editorAssociations": {
+    "*.pdf": "pdf.view",
+  },
+  "claudeCode.preferredLocation": "panel",
+  "csharp.inlayHints.enableInlayHintsForImplicitObjectCreation": true,
+  "csharp.inlayHints.enableInlayHintsForImplicitVariableTypes": true,
+  "csharp.inlayHints.enableInlayHintsForLambdaParameterTypes": true,
+  "csharp.inlayHints.enableInlayHintsForTypes": true,
+  "dotnet.inlayHints.enableInlayHintsForIndexerParameters": true,
+  "dotnet.inlayHints.enableInlayHintsForLiteralParameters": true,
+  "dotnet.inlayHints.enableInlayHintsForObjectCreationParameters": true,
+  "dotnet.inlayHints.enableInlayHintsForOtherParameters": true,
+  "dotnet.inlayHints.enableInlayHintsForParameters": true,
+  "dotnet.inlayHints.suppressInlayHintsForParametersThatDifferOnlyBySuffix": true,
+  "dotnet.inlayHints.suppressInlayHintsForParametersThatMatchMethodIntent": true,
+  "dotnet.inlayHints.suppressInlayHintsForParametersThatMatchArgumentName": true,
+  "dotnet.formatting.organizeImportsOnFormat": true,
+  "chat.useHooks": true,
+
+  // Homebrew Ruby 4.0. System Ruby 2.6 has no tally, and mise has no Ruby installed.
+  "rubyLsp.rubyVersionManager": {
+    "identifier": "none"
+  },
+  "rubyLsp.rubyExecutablePath": "/opt/homebrew/opt/ruby/bin/ruby",
+  "editor.inlayHints.enabled": "on",
+}

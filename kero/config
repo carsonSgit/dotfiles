@@ -1,0 +1,17 @@
+# Kero's configuration, as Ghostty's: one setting a line, `key = value`.
+# It holds what differs from the defaults. Kero's Settings window edits
+# it in place, keeping your comments; what you save here applies at once.
+# `kero config show` lists every key, with its default.
+
+new-session-directory = current
+theme = light:plain,dark:mist
+window-theme = system
+window-translucent = true
+browser-filter-list = easylist
+browser-filter-list = easyprivacy
+browser-filter-list = peter-lowe
+browser-filter-list = easylist-china
+browser-filter-list = fanboy-cookie
+browser-filter-list = fanboy-social
+browser-filter-list = fanboy-annoyance
+sidebar-rows = detailed

@@ -1,0 +1,45 @@
+// Custom keybindings. macOS: cmd = ⌘, alt = ⌥, ctrl = ⌃
+[
+  // ---- Navigation & files ----
+  { "key": "cmd+shift+e", "command": "workbench.view.explorer" },
+  { "key": "cmd+shift+y", "command": "workbench.action.terminal.toggleTerminal" },
+  { "key": "cmd+\\", "command": "workbench.action.splitEditor" },
+  { "key": "cmd+shift+\\", "command": "workbench.action.closeOtherEditors" },
+  { "key": "ctrl+tab", "command": "workbench.action.nextEditorInGroup" },
+  { "key": "ctrl+shift+tab", "command": "workbench.action.previousEditorInGroup" },
+
+  // ---- Lines & editing ----
+  { "key": "cmd+d", "command": "editor.action.duplicateSelection", "when": "editorTextFocus && !editorReadonly" },
+  { "key": "cmd+shift+d", "command": "editor.action.addSelectionToNextFindMatch", "when": "editorFocus" },
+  { "key": "alt+up", "command": "editor.action.moveLinesUpAction", "when": "editorTextFocus && !editorReadonly" },
+  { "key": "alt+down", "command": "editor.action.moveLinesDownAction", "when": "editorTextFocus && !editorReadonly" },
+  { "key": "cmd+shift+k", "command": "editor.action.deleteLines", "when": "editorTextFocus && !editorReadonly" },
+  { "key": "cmd+/", "command": "editor.action.commentLine", "when": "editorTextFocus && !editorReadonly" },
+
+  // ---- Formatting & code actions ----
+  { "key": "cmd+shift+i", "command": "editor.action.formatDocument", "when": "editorTextFocus && !editorReadonly" },
+  { "key": "cmd+.", "command": "editor.action.quickFix", "when": "editorTextFocus" },
+  { "key": "f2", "command": "editor.action.rename", "when": "editorTextFocus && !editorReadonly" },
+
+  // ---- Panels (chord prefix: cmd+k then key) ----
+  { "key": "cmd+k z", "command": "workbench.action.toggleZenMode" },
+  { "key": "cmd+k m", "command": "workbench.actions.view.problems" },
+  { "key": "cmd+k g", "command": "gitlens.showGraphPage" },
+  { "key": "cmd+k cmd+s", "command": "workbench.view.scm" },
+
+  // ---- Terminal ----
+  { "key": "cmd+shift+enter", "command": "workbench.action.terminal.runSelectedText", "when": "terminalFocus || editorTextFocus" },
+{
+    "key": "ctrl+`",
+    "command": "workbench.action.terminal.focusNext",
+    "when": "terminalFocus"
+},
+{
+    "key": "shift+enter",
+    "command": "workbench.action.terminal.sendSequence",
+    "args": {
+        "text": "\u001b\r"
+    },
+    "when": "terminalFocus"
+}
+]
