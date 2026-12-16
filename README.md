@@ -16,4 +16,8 @@ Ghostty reads `~/.config/ghostty/local.conf` when that file exists (`config-file
 
 Personal Claude skills live in `ai/claude/skills/<name>/`. The installer symlinks each of those directories to `~/.claude/skills/<name>` and does not change skills it does not manage.
 
-`dots track <path>` moves a file or directory under `$HOME` into the matching path in this repo and symlinks it back. `dots status` shows git status. `dots sync` does nothing when the tree is clean. Otherwise it runs gitleaks and, only if that is clean, commits, pulls with rebase, and pushes.
+`dots track <path>` moves a file or directory under `$HOME` into the matching path in this repo and symlinks it back. `dots status` shows git status.
+
+`dots sync` never pushes `main`. When the checkout has changes, it runs gitleaks first and stops without committing if that finds anything. Otherwise it commits on a long-lived branch named `sync/<short-hostname>`. The commit happens in a separate git worktree, so the branch you have checked out, and the symlinks that point into it, stay as they are. The branch is created from `origin/main` when it is missing. After its pull request merges, or after the remote branch is deleted, the next sync starts that branch over from `origin/main`. The sync branch is pushed without force. If `gh` is installed and authenticated, an open PR for that branch is reused; otherwise `dots sync` opens one against `main` titled `dots sync: <hostname>`. If `gh` is missing or not logged in, the branch is still pushed and the compare URL is printed.
+
+`./install.sh --autosync` runs that sync hourly. The agent's `PATH` includes `/opt/homebrew/bin` and `/usr/local/bin`, where Homebrew puts `git`, `gitleaks`, and `gh`. `gh` is in the `Brewfile`.
