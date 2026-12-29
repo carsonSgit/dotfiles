@@ -311,11 +311,23 @@ cmd_doctor() {
   check_link "${HOME}/.config/fastfetch/config.jsonc" "${REPO}/fastfetch/config.jsonc"
   check_link "${HOME}/Library/Application Support/Code/User/settings.json" "${REPO}/vscode/settings.json"
   check_link "${HOME}/Library/Application Support/Code/User/keybindings.json" "${REPO}/vscode/keybindings.json"
+  check_link "${HOME}/Library/Application Support/Cursor/User/settings.json" "${REPO}/cursor/settings.json"
+  check_link "${HOME}/.config/zed/settings.json" "${REPO}/zed/settings.json"
+  check_link "${HOME}/.claude/keybindings.json" "${REPO}/claude/keybindings.json"
+  check_link "${HOME}/.config/cmux/cmux.json" "${REPO}/cmux/cmux.json"
+  check_link "${HOME}/.config/cmux/menu.txt" "${REPO}/cmux/menu.txt"
   check_link "${HOME}/.local/bin/dots" "${REPO}/bin/dots"
   if [[ -d ${REPO}/claude/rules ]]; then
     shopt -s nullglob
     for expected in "${REPO}/claude/rules/"*.md; do
       check_link "${HOME}/.claude/rules/$(basename "${expected}")" "${expected}"
+    done
+    shopt -u nullglob
+  fi
+  if [[ -d ${REPO}/ai/claude/skills ]]; then
+    shopt -s nullglob
+    for expected in "${REPO}/ai/claude/skills/"*/; do
+      check_link "${HOME}/.claude/skills/$(basename "${expected}")" "${expected%/}"
     done
     shopt -u nullglob
   fi

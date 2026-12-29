@@ -1,0 +1,50 @@
+key|Cmd /|This menu
+key|Cmd J|Show what each modifier key does on screen
+key|Cmd Shift P|Command palette: every cmux action
+key|Cmd P|Go to workspace by name
+key|Cmd 1-9|Jump to workspace by position
+key|Cmd Ctrl ] / [|Next or previous workspace
+key|Cmd N|New workspace
+key|Cmd Shift R|Rename workspace
+key|Cmd Shift W|Close workspace
+key|Cmd B|Show or hide the sidebar
+key|Cmd T|New tab
+key|Cmd W|Close tab
+key|Cmd Shift ] / [|Next or previous tab
+key|Ctrl 1-9|Jump to tab by position
+key|Cmd R|Rename tab
+key|Cmd Shift T|Reopen closed tab
+key|Cmd D|Split right
+key|Cmd Shift D|Split down
+key|Cmd Opt arrows|Move between panes
+key|Cmd Shift Return|Zoom the current pane
+key|Cmd Shift Ctrl =|Make all panes equal
+key|Cmd Shift U|Jump to the next agent waiting on you
+key|Cmd I|Notifications
+key|Cmd Shift B|Jump to your last prompt
+key|Cmd Shift Ctrl D|Diff viewer
+key|Cmd Opt B|File explorer
+key|Cmd F|Find in terminal
+key|Cmd Opt F|Search everything
+key|Cmd Shift M|Copy mode
+key|Cmd Shift L|Open browser
+key|Cmd Shift K|Clear screen, keep scrollback
+key|Cmd Shift ,|Reload config
+run|claude|Claude Code, named after the branch
+run|lazygit|Git: stage, commit, browse history
+run|gwhere|Branch, drift from master, dirty files
+run|hunk diff|Review the working diff
+run|gl|Commit graph, last 20
+run|dev-doctor|Check local dev blockers
+run|ports|What is listening on which port
+run|awsp|List AWS profiles
+type|awsp|Switch AWS profile and sign in
+run|yazi|File manager
+run|fcd|Fuzzy jump to a folder
+run|fe|Fuzzy find a file and edit it
+run|btop|CPU, memory, processes
+run|fkill|Pick a process and kill it
+run|dust|What is using disk space here
+run|cheat|Every shell alias
+run|cmux themes|Pick a terminal theme with live preview
+run|cmux shortcuts|Change cmux keybinds

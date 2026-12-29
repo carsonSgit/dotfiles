@@ -34,3 +34,17 @@ if [[ -d "$HOME/.bun" ]]; then
   export PATH="$BUN_INSTALL/bin:$PATH"
   [[ -s "$BUN_INSTALL/_bun" ]] && source "$BUN_INSTALL/_bun"
 fi
+
+# Added by git-ai installer
+if [[ -d "$HOME/.git-ai/bin" ]]; then
+  export PATH="$HOME/.git-ai/bin:$PATH"
+fi
+
+if [[ -d "$HOME/.claude/dev-mods" ]]; then
+  _mods=("$HOME/.claude/dev-mods"/*(N/))
+  (( $#_mods )) && export CLAUDE_CODE_PLUGIN_DIRS="${(j.:.)_mods}"
+  unset _mods
+fi
+
+# Agents define throwaway g()/t() helpers; a same-name alias is a zsh parse error.
+[[ -n $CLAUDECODE ]] && unalias -m "*"

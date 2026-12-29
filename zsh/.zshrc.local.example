@@ -1,6 +1,6 @@
 # Machine-local additions, never committed. Copy to ~/.zshrc.local and fill in.
+# ~/.zshrc.local must define NPM_TOKEN and TYPESAFE_API_KEY.
 
-# Tokens (leave empty here)
 export NPM_TOKEN=
 export TYPESAFE_API_KEY=
 export PENPOT_MCP_TOKEN=

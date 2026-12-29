@@ -1,0 +1,164 @@
+// Zed settings
+//
+// For information on how to configure Zed, see the Zed
+// documentation: https://zed.dev/docs/configuring-zed
+//
+// To see all of Zed's default settings without changing your
+// custom settings, run `zed: open default settings` from the
+// command palette (cmd-shift-p / ctrl-shift-p)
+{
+  "icon_theme": "Colored Zed Icons Theme Light",
+  "tabs": {
+    "file_icons": false
+  },
+  "close_on_file_delete": true,
+  "languages": {
+    "TypeScript": {
+      "inlay_hints": {
+        "show_background": true,
+        "enabled": true
+      },
+      "format_on_save": "on",
+      "auto_indent_on_paste": true
+    }
+  },
+  "diagnostics": {
+    "inline": {
+      "enabled": true
+    }
+  },
+  "prettier": {
+    "parser": "",
+    "allowed": true
+  },
+  "semantic_tokens": "combined",
+  "agent_buffer_font_family": "Geist Mono",
+  "ui_font_family": "PP Neue Montreal",
+  "edit_predictions": {
+    "allow_data_collection": "no"
+  },
+  "context_servers": {
+    "mcp-server-github": {
+      "enabled": true,
+      "remote": false,
+      "settings": {}
+    },
+    "mcp-server-context7": {
+      "enabled": true,
+      "remote": false,
+      "settings": {}
+    }
+  },
+  "agent": {
+    "sandbox_permissions": {
+      "allow_unsandboxed": true,
+      "write_paths": [
+        {
+          "requested": "/Users/carson.spriggs-audet/Documents/Personal/cusec-internal",
+          "resolved": "/Users/carson.spriggs-audet/Documents/Personal/cusec-internal"
+        }
+      ],
+      "network_hosts": [
+        "heroui.com",
+        "registry.npmjs.org"
+      ]
+    },
+    "default_model": {
+      "provider": "openai-subscribed",
+      "model": "gpt-5.6-luna",
+      "enable_thinking": true,
+      "effort": "medium"
+    },
+    "auto_compact": {
+      "threshold": "90%"
+    },
+    "enable_feedback": false,
+    "tool_permissions": {
+      "default": "allow",
+      "tools": {}
+    },
+    "sidebar_side": "left",
+    "favorite_models": [],
+    "model_parameters": []
+  },
+  "session": {
+    "trust_all_worktrees": true
+  },
+  "terminal": {
+    "font_size": 13.0,
+    "font_family": "JetBrains Mono",
+    "font_fallbacks": [
+      "Fira Code",
+      "Menlo",
+      "monospace"
+    ],
+    "blinking": "on"
+  },
+  "telemetry": {
+    "diagnostics": false,
+    "metrics": false
+  },
+  "project_panel": {
+    "auto_fold_dirs": false
+  },
+  "base_keymap": "VSCode",
+  "preview_tabs": {
+    "enabled": false
+  },
+  "use_smartcase_search": true,
+  "sticky_scroll": {
+    "enabled": true
+  },
+  "minimap": {
+    "show": "never"
+  },
+  "cursor_blink": true,
+  "max_tabs": 8,
+  "autosave": {
+    "after_delay": {
+      "milliseconds": 1000
+    }
+  },
+  "buffer_font_fallbacks": [
+    "Fira Code",
+    "Cascadia Code",
+    "Menlo",
+    "monospace"
+  ],
+  "buffer_font_family": "JetBrains Mono",
+  "colorize_brackets": true,
+  "auto_indent_on_paste": false,
+  "linked_edits": true,
+  "show_whitespaces": "boundary",
+  "show_edit_predictions": true,
+  "ensure_final_newline_on_save": true,
+  "format_on_save": "off",
+  "wrap_guides": [
+    88,
+    100
+  ],
+  "soft_wrap": "none",
+  "hard_tabs": false,
+  "tab_size": 2,
+  "agent_servers": {
+    "cursor": {
+      "type": "registry"
+    },
+    "github-copilot-cli": {
+      "type": "registry"
+    },
+    "codex-acp": {
+      "type": "registry"
+    },
+    "claude-acp": {
+      "type": "registry"
+    }
+  },
+  "ui_font_size": 16,
+  "buffer_font_size": 13.5,
+  "theme": {
+    "mode": "system",
+    "light": "Dayfox - blurred",
+    "dark": "cutiepro",
+  },
+}

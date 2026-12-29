@@ -1,5 +1,5 @@
 # ─────────────────────────────────────────────────────────────
-#  Ghostty — light · translucent · green-accented
+#  Ghostty — translucent, green-accented
 #  Reload after edits: Cmd+Shift+,
 # ─────────────────────────────────────────────────────────────
 
@@ -60,6 +60,3 @@ keybind = cmd+enter=toggle_fullscreen
 keybind = cmd+plus=increase_font_size:1
 keybind = cmd+minus=decrease_font_size:1
 keybind = cmd+zero=reset_font_size
-
-# Optional per-machine overrides. A missing local.conf is ignored.
-config-file = ?local.conf

@@ -76,3 +76,7 @@ zstyle ':completion:*' cache-path "${XDG_CACHE_HOME:-$HOME/.cache}/zsh"
 
 # Completion list colours
 zstyle ':completion:*' list-colors "${(s.:.)LS_COLORS}"
+
+# npm command and package-script completion
+[[ -r "$HOME/.config/zsh/npm-completion.zsh" ]] && \
+  source "$HOME/.config/zsh/npm-completion.zsh"
