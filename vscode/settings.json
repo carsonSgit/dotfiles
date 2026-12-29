@@ -220,6 +220,7 @@
   "dotnet.inlayHints.suppressInlayHintsForParametersThatMatchArgumentName": true,
   "dotnet.formatting.organizeImportsOnFormat": true,
   "chat.useHooks": true,
+  "github.copilot.chat.otel.dbSpanExporter.enabled": true,
 
   // Homebrew Ruby 4.0. System Ruby 2.6 has no tally, and mise has no Ruby installed.
   "rubyLsp.rubyVersionManager": {

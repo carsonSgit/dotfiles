@@ -1,0 +1,37 @@
+/* house-style base: palette and faces ported from ~/custom-tools/proposal-kit/template.html.
+   recap.css and plan.css read only these names; change a value here, not there. */
+
+:root {
+  --paper: #f6f6f7; --surface: #ffffff; --surface-2: #efeff1; --code-bg: #efeff1; --subject: #ffffff;
+  --ink: #18181b; --ink-2: #6b6b73; --ink-3: #8e8e96;
+  --rule: #e4e4e7; --rule-soft: #ececef; --hair: #e4e4e7;
+  --accent: #167a3e; --accent-soft: #e7f4ec; --accent-ink: #1d5fb8;
+  --ok: #167a3e; --ok-soft: #e3f3e8; --warn: #a1530a; --warn-soft: #fbf0e3; --stop: #b42318; --stop-soft: #fdecea;
+  --syn-key: #8250df; --syn-str: #0a7d33; --syn-fn: #0550ae; --syn-typ: #953800; --syn-num: #0e7490; --syn-com: #6b6b73;
+  --f-display: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
+  --f-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --f-mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --paper: #18181b; --surface: #222225; --surface-2: #121214; --code-bg: #121214; --subject: #222225;
+  --ink: #e4e4e7; --ink-2: #a1a1aa; --ink-3: #7a7a82;
+  --rule: #34343a; --rule-soft: #2a2a2f; --hair: #34343a;
+  --accent: #5ccb85; --accent-soft: #1b3324; --accent-ink: #7fb0f5;
+  --ok: #5ccb85; --ok-soft: #16301f; --warn: #e9a55c; --warn-soft: #33261a; --stop: #f2867c; --stop-soft: #3a1f1d;
+  --syn-key: #c792ea; --syn-str: #a5d6a7; --syn-fn: #82aaff; --syn-typ: #f7a76c; --syn-num: #7fdbca; --syn-com: #a1a1aa;
+  color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --paper: #18181b; --surface: #222225; --surface-2: #121214; --code-bg: #121214; --subject: #222225;
+  --ink: #e4e4e7; --ink-2: #a1a1aa; --ink-3: #7a7a82;
+  --rule: #34343a; --rule-soft: #2a2a2f; --hair: #34343a;
+  --accent: #5ccb85; --accent-soft: #1b3324; --accent-ink: #7fb0f5;
+  --ok: #5ccb85; --ok-soft: #16301f; --warn: #e9a55c; --warn-soft: #33261a; --stop: #f2867c; --stop-soft: #3a1f1d;
+  --syn-key: #c792ea; --syn-str: #a5d6a7; --syn-fn: #82aaff; --syn-typ: #f7a76c; --syn-num: #7fdbca; --syn-com: #a1a1aa;
+  color-scheme: dark; }
+
+body { margin: 0; background: var(--paper); color: var(--ink); font: 15px/1.55 var(--f-sans);
+  padding-inline: max(16px, env(safe-area-inset-left, 0px)); }
+h1, h2, h3 { font-family: var(--f-display); font-weight: 600; text-wrap: balance; }
+h1 { font-size: 30px; line-height: 1.15; } h2 { font-size: 21px; } h3 { font-size: 16px; }
+code { font: 12.5px/1.4 var(--f-mono); }
+a { color: var(--accent); }

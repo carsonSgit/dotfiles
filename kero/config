@@ -14,4 +14,4 @@ browser-filter-list = easylist-china
 browser-filter-list = fanboy-cookie
 browser-filter-list = fanboy-social
 browser-filter-list = fanboy-annoyance
-sidebar-rows = detailed
+sidebar-rows = compact

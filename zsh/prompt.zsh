@@ -8,15 +8,13 @@ command -v fzf      >/dev/null && source <(fzf --zsh) 2>/dev/null
 # fzf look & feel (green)
 export FZF_DEFAULT_OPTS="
   --height 45% --layout reverse --border rounded --info inline
-  --color=fg:#2d322c,bg:-1,hl:#2e7d32
-  --color=fg+:#1b5e20,bg+:#c8e6c9,hl+:#2e7d32
-  --color=info:#43a047,prompt:#2e7d32,pointer:#2e7d32
-  --color=marker:#b7791f,spinner:#43a047,header:#6b726b"
+  --color=fg:-1,bg:-1,hl:2,fg+:-1:bold,bg+:-1,hl+:2:bold
+  --color=info:8,prompt:2,pointer:2,marker:3,spinner:2,header:8,border:8"
 command -v fd >/dev/null && export FZF_DEFAULT_COMMAND="fd --hidden --strip-cwd-prefix --exclude .git"
 export FZF_CTRL_T_COMMAND="$FZF_DEFAULT_COMMAND"
 
 # bat theme
-export BAT_THEME="GitHub"
+export BAT_THEME="ansi"
 
 # ── Plugins (loaded last) ──────────────────────────────────────
 BREW_PREFIX="$(brew --prefix 2>/dev/null)"

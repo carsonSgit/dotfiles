@@ -45,5 +45,4 @@ Export these from a shell file that is not committed, such as `~/.zshrc.local`:
 | `GITHUB_MCP_PAT` | `github` MCP server `Authorization: Bearer` header |
 | `PENPOT_MCP_TOKEN` | `penpot` MCP server URL |
 
-The work overlay may need more variables, such as `NPM_TOKEN` or `TYPESAFE_API_KEY`,
-depending on what goes in it.
+`~/.zshrc.local` must also define `NPM_TOKEN` and `TYPESAFE_API_KEY`.
